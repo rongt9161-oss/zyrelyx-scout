@@ -1,0 +1,167 @@
+/* Scout — clean, readable dark UI. No frameworks; system fonts only. */
+
+:root {
+  --bg: #0f141a;
+  --panel: #171f27;
+  --panel-2: #1d2833;
+  --border: #2a3644;
+  --text: #e6edf3;
+  --muted: #9aa8b5;
+  --accent: #5eb1ef;
+  --accent-strong: #79c0ff;
+  --warn: #e3b341;
+  --error: #f47067;
+  --ok: #57ab5a;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+.site-header { padding: 36px 0 8px; }
+.site-header h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -0.02em; }
+.site-header .tag {
+  font-size: 0.85rem; font-weight: 600; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 2px 10px;
+  vertical-align: middle; margin-left: 8px; white-space: nowrap;
+}
+.lede { color: var(--muted); max-width: 760px; margin: 0 0 8px; }
+.lede strong { color: var(--text); }
+
+main { padding: 16px 0 32px; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+.panel h2 { margin: 0 0 10px; font-size: 1.15rem; }
+.hint, .empty { color: var(--muted); }
+.empty { margin: 8px 0; }
+
+/* Input */
+.input-panel label { font-weight: 600; display: block; margin-bottom: 8px; }
+.topic-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.topic-row input {
+  flex: 1 1 320px; min-width: 220px;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 11px 14px; font-size: 1rem;
+}
+.topic-row input:focus, .byok-panel input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+
+.btn {
+  background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 16px; font-size: 0.95rem; cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: #0b1520; border-color: var(--accent); font-weight: 700; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-strong); }
+.btn.danger { color: var(--error); }
+
+.samples { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.samples span { color: var(--muted); font-size: 0.9rem; }
+.samples button {
+  background: none; border: 1px solid var(--border); color: var(--accent);
+  border-radius: 999px; padding: 4px 12px; font-size: 0.88rem; cursor: pointer;
+}
+.samples button:hover { border-color: var(--accent); }
+
+.status-line { margin: 12px 0 0; color: var(--muted); font-size: 0.92rem; display: flex; gap: 10px; align-items: center; }
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--border); border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* BYOK */
+.byok-toggle {
+  margin-top: 14px; background: none; border: none; color: var(--accent);
+  font-size: 0.92rem; cursor: pointer; padding: 0;
+}
+.byok-panel { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 14px; }
+.byok-panel p { color: var(--muted); font-size: 0.92rem; margin: 0 0 12px; }
+.byok-grid { display: grid; grid-template-columns: 1fr 1fr 0.6fr; gap: 12px; }
+.byok-grid label { font-size: 0.9rem; font-weight: 600; }
+.byok-grid input {
+  display: block; width: 100%; margin-top: 4px;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 0.95rem;
+}
+.byok-actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.byok-status { font-size: 0.9rem; color: var(--muted); }
+.byok-status[data-kind="warn"] { color: var(--warn); }
+.byok-status[data-kind="ok"] { color: var(--ok); }
+
+/* Two columns */
+.columns { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; align-items: start; }
+@media (max-width: 820px) {
+  .columns { grid-template-columns: 1fr; }
+  .byok-grid { grid-template-columns: 1fr; }
+}
+
+/* Trace */
+.trace-log {
+  max-height: 560px; overflow-y: auto;
+  font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px;
+}
+.trace-row {
+  display: grid; grid-template-columns: 86px 104px 1fr; gap: 8px;
+  background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 7px; padding: 7px 10px; align-items: baseline;
+}
+.trace-time { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.trace-agent { font-weight: 700; font-size: 0.82rem; }
+.agent-planner { color: #d2a8ff; }
+.agent-researcher { color: #79c0ff; }
+.agent-synthesizer { color: #7ee787; }
+.agent-critic { color: #ffa657; }
+.agent-orchestrator { color: #9aa8b5; }
+.trace-msg { word-break: break-word; }
+.trace-row.level-warn { border-left: 3px solid var(--warn); }
+.trace-row.level-error { border-left: 3px solid var(--error); }
+
+/* Brief */
+.brief-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.brief-head h2 { margin: 0; }
+.brief h3 { margin: 18px 0 6px; font-size: 1rem; color: var(--accent-strong); }
+.brief-meta {
+  display: flex; flex-wrap: wrap; gap: 6px 14px;
+  color: var(--muted); font-size: 0.88rem;
+  border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 4px;
+}
+.brief-meta strong { color: var(--text); }
+.tldr { font-size: 1.05rem; }
+.facts { padding-left: 22px; margin: 6px 0; }
+.facts li { margin-bottom: 12px; }
+.facts p { margin: 0 0 3px; }
+.fact-sources { font-size: 0.85rem; color: var(--muted); }
+.fact-sources a { color: var(--accent); }
+.open { padding-left: 22px; margin: 6px 0; }
+.open li { margin-bottom: 6px; }
+.brief-note { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--border); padding-top: 10px; }
+.brief a { color: var(--accent); }
+
+/* How it works */
+.pipeline { padding-left: 22px; margin: 6px 0 12px; }
+.pipeline li { margin-bottom: 8px; }
+.sources-note { color: var(--muted); font-size: 0.9rem; }
+.sources-note a { color: var(--accent); }
+
+.site-footer { border-top: 1px solid var(--border); padding: 18px 0 28px; color: var(--muted); font-size: 0.9rem; }
+.site-footer p { margin: 0; }

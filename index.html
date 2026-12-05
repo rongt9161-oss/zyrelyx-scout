@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scout — Multi-Agent Research Brief Generator</title>
+<meta name="description" content="Scout turns a topic into a structured, source-cited research brief using a pipeline of agents: Planner, Researchers, Synthesizer, Critic. Runs entirely in the browser — no keys required.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <h1>Scout <span class="tag">multi-agent research briefs</span></h1>
+    <p class="lede">
+      Type a topic. A pipeline of agents — <strong>Planner → Researchers → Synthesizer → Critic</strong> —
+      searches public sources, drafts a brief from the evidence only, and drops any claim the Critic
+      cannot verify. No account, no key, no server.
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel input-panel" aria-label="Topic">
+    <label for="topic">Research topic</label>
+    <div class="topic-row">
+      <input id="topic" type="text" placeholder="e.g. small modular nuclear reactors" autocomplete="off" maxlength="200">
+      <button id="run-btn" class="btn primary" type="button">Run research</button>
+      <button id="cancel-btn" class="btn" type="button" disabled>Cancel</button>
+    </div>
+    <div class="samples" aria-label="Sample topics">
+      <span>Try:</span>
+      <button type="button" data-sample="small modular nuclear reactors">small modular nuclear reactors</button>
+      <button type="button" data-sample="AI agents in customer support">AI agents in customer support</button>
+      <button type="button" data-sample="open source large language models">open source large language models</button>
+    </div>
+    <p class="status-line">
+      <span id="status">Idle</span>
+      <span id="progress" class="spinner" hidden aria-label="running"></span>
+    </p>
+
+    <button id="byok-toggle" class="byok-toggle" type="button" aria-expanded="false">
+      Optional: bring your own key (BYOK) ▼
+    </button>
+    <div id="byok-panel" class="byok-panel" hidden>
+      <p>
+        The demo works fully without a key. If you add an OpenAI-compatible endpoint,
+        Scout may use it for <em>optional wording polish only</em> — the brief is still
+        built from retrieved evidence, and the Critic still verifies every claim.
+        Your key is stored <strong>only in this browser's localStorage</strong> and is
+        sent only to the endpoint you type below.
+      </p>
+      <div class="byok-grid">
+        <label>Base URL
+          <input id="byok-base" type="url" placeholder="https://api.example.com/v1" autocomplete="off">
+        </label>
+        <label>API key
+          <input id="byok-key" type="password" placeholder="sk-…" autocomplete="off">
+        </label>
+        <label>Model
+          <input id="byok-model" type="text" placeholder="gpt-4o-mini" autocomplete="off">
+        </label>
+      </div>
+      <div class="byok-actions">
+        <button id="byok-save" class="btn" type="button">Save locally</button>
+        <button id="byok-clear" class="btn danger" type="button">Clear</button>
+        <span id="byok-status" class="byok-status" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="columns">
+    <section class="panel trace-panel" aria-label="Agent trace">
+      <h2>Live agent trace</h2>
+      <p class="hint">Every agent action is logged here with a timestamp, as the run happens.</p>
+      <div id="trace-log" class="trace-log" aria-live="polite">
+        <p id="trace-empty" class="empty">No run yet — the trace will appear here.</p>
+      </div>
+    </section>
+
+    <section class="panel brief-panel" aria-label="Research brief">
+      <div class="brief-head">
+        <h2>Research brief</h2>
+        <button id="export-btn" class="btn" type="button" disabled>Export as Markdown</button>
+      </div>
+      <div id="brief" class="brief">
+        <p id="brief-empty" class="empty">Run a topic and the brief will appear here — TL;DR, key facts with source links, and open questions.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel how-panel" aria-label="How it works">
+    <h2>How it works</h2>
+    <ol class="pipeline">
+      <li><strong>Planner</strong> — decomposes the topic into 3–5 research questions.</li>
+      <li><strong>Researchers</strong> — one agent per question, querying Wikipedia, OpenAlex (papers) and Hacker News in parallel. A source failure is logged, never fatal.</li>
+      <li><strong>Synthesizer</strong> — builds the brief extractively from retrieved evidence only; every key fact keeps its source link.</li>
+      <li><strong>Critic</strong> — verifies every fact is sourced and supported, triggers one revision pass (re-query, then drop what still fails), and computes a coverage score.</li>
+    </ol>
+    <p class="sources-note">
+      Sources: <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> ·
+      <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a> ·
+      <a href="https://hn.algolia.com/api" target="_blank" rel="noopener">Hacker News (Algolia API)</a>.
+      All three are public, keyless, CORS-friendly APIs. Built Dec 5–7, 2026 for the
+      Zyrelyx Global AI Hackathon — see README.md for the full disclosure.
+    </p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Scout — built for the Zyrelyx Global AI Hackathon (Dec 1–7, 2026). Client-side only; no backend, no keys required.</p>
+  </div>
+</footer>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
