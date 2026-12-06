@@ -45,35 +45,52 @@ async function fetchJsonWithRetry(url, { timeoutMs = TOOL_TIMEOUT_MS } = {}) {
   throw lastError;
 }
 
-/** Normalise a raw evidence item. Snippets are stripped of HTML tags. */
+/** Normalise a raw evidence item. Snippets are stripped of HTML tags and entities. */
 function evidence({ title, url, snippet, source }) {
   const clean = String(snippet || "")
     .replace(/<[^>]*>/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ")
     .trim();
   return { title: String(title || "Untitled").trim(), url, snippet: clean, source };
 }
 
 /**
- * Wikipedia full-text search.
- * API: https://en.wikipedia.org/w/api.php (action=query, list=search).
+ * Wikipedia search with article extracts.
+ * API: https://en.wikipedia.org/w/api.php (action=query, generator=search,
+ * prop=extracts). Search snippets are truncated fragments that rarely
+ * contain a complete sentence, so we fetch each hit's lead section as
+ * plain text instead — real sentences the Synthesizer can quote.
  * `origin=*` makes the call CORS-safe from a browser page.
  */
 export async function searchWikipedia(query, limit = 5) {
   const url =
-    "https://en.wikipedia.org/w/api.php?action=query&list=search" +
-    `&srsearch=${encodeURIComponent(query)}&srlimit=${limit}` +
+    "https://en.wikipedia.org/w/api.php?action=query&generator=search" +
+    `&gsrsearch=${encodeURIComponent(query)}&gsrlimit=${limit}` +
+    "&prop=extracts&exintro=1&explaintext=1&exsentences=4" +
     "&format=json&origin=*";
   const data = await fetchJsonWithRetry(url);
-  const results = (data?.query?.search) || [];
-  return results.map((r) =>
-    evidence({
-      title: r.title,
-      url: `https://en.wikipedia.org/wiki/${encodeURIComponent(r.title.replace(/ /g, "_"))}`,
-      snippet: r.snippet,
+  const pages = Object.values(data?.query?.pages || {})
+    .sort((a, b) => (a.index || 0) - (b.index || 0));
+  return pages.map((p) => {
+    const full = String(p.extract || "").replace(/\s+/g, " ").trim();
+    // Cap the snippet, cutting at a sentence boundary when possible.
+    const cut = full.slice(0, 700);
+    const lastStop = Math.max(
+      cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? ")
+    );
+    const snippet = lastStop > 200 ? cut.slice(0, lastStop + 1) : cut;
+    return evidence({
+      title: p.title,
+      url: `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
+      snippet,
       source: "Wikipedia",
-    })
-  );
+    });
+  });
 }
 
 /**

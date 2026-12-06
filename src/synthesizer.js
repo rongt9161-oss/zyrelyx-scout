@@ -39,18 +39,70 @@ function factScore(sentence) {
   return score;
 }
 
+/** Content words of the topic, lightly stemmed ("reactors" → "reactor"). */
+function topicKeywords(topic) {
+  const stop = new Set([
+    "what", "is", "are", "the", "a", "an", "and", "or", "of", "in", "on",
+    "for", "to", "with", "how", "why", "state", "future", "outlook",
+  ]);
+  const stem = (w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w);
+  return new Set(
+    String(topic || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 3 && !stop.has(w))
+      .map(stem)
+  );
+}
+
+/** How many topic keywords appear in an item's title (whole words, stemmed). */
+function titleRelevance(item, keywords) {
+  if (!keywords || keywords.size === 0) return 0;
+  const stem = (w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w);
+  const words = new Set(
+    String(item.title || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, " ")
+      .split(/\s+/)
+      .map(stem)
+  );
+  let hits = 0;
+  for (const k of keywords) if (words.has(k)) hits++;
+  return hits;
+}
+
 /**
  * Pick the best fact sentences from the evidence pool.
  * Each fact: { text, sources: [{ title, url, source }] }.
  * A fact may carry up to 2 source links (same sentence seen in 2 items).
+ *
+ * Topic relevance: search can return tangential items (e.g. "Fusion
+ * power" for a small-modular-reactor topic). When at least a few
+ * candidate sentences come from items whose TITLE mentions the topic,
+ * the pool is restricted to those items so number-rich but off-topic
+ * sentences cannot outscore relevant ones. Title relevance also adds
+ * a scoring bonus in mixed pools. If there are not enough relevant
+ * sentences, the full pool is used — a thinner brief beats an empty
+ * one, and a broader brief beats a three-fact one.
  */
-export function extractFacts(items, maxFacts = MAX_FACTS) {
+export function extractFacts(items, maxFacts = MAX_FACTS, topic = "") {
+  const keywords = topicKeywords(topic);
+  let pool = items;
+  if (keywords.size > 0) {
+    const relevant = items.filter((i) => titleRelevance(i, keywords) >= 1);
+    const relevantSentences = relevant.reduce(
+      (n, i) => n + sentencesOf(i.snippet).length, 0
+    );
+    if (relevant.length > 0 && relevantSentences >= 3) pool = relevant;
+  }
   const candidates = [];
-  for (const item of items) {
+  for (const item of pool) {
+    const relevance = titleRelevance(item, keywords);
     for (const sentence of sentencesOf(item.snippet)) {
       candidates.push({
         text: sentence,
-        score: factScore(sentence),
+        score: factScore(sentence) + 2 * relevance,
         source: { title: item.title, url: item.url, source: item.source },
       });
     }
@@ -73,10 +125,17 @@ export function extractFacts(items, maxFacts = MAX_FACTS) {
   return facts;
 }
 
-/** TL;DR: the first complete sentence from Wikipedia, else OpenAlex, else the top fact. */
-function buildTldr(items, facts) {
+/**
+ * TL;DR: the first complete sentence from Wikipedia, else OpenAlex,
+ * else the top fact. Within a source, items whose title mentions the
+ * topic win over tangential hits.
+ */
+function buildTldr(items, facts, topic = "") {
+  const keywords = topicKeywords(topic);
   for (const preferred of ["Wikipedia", "OpenAlex"]) {
-    const item = items.find((i) => i.source === preferred && i.snippet);
+    const fromSource = items.filter((i) => i.source === preferred && i.snippet);
+    const item =
+      fromSource.find((i) => titleRelevance(i, keywords) >= 1) || fromSource[0];
     if (item) {
       const first = sentencesOf(item.snippet)[0];
       if (first) return first;
@@ -123,10 +182,10 @@ export function confidenceScore(allItems, facts, perQuestion) {
  * Returns { tldr, keyFacts, openQuestions, confidence, method }.
  */
 export function synthesize(topic, perQuestion, allItems) {
-  const facts = extractFacts(allItems);
+  const facts = extractFacts(allItems, MAX_FACTS, topic);
   return {
     topic,
-    tldr: buildTldr(allItems, facts),
+    tldr: buildTldr(allItems, facts, topic),
     keyFacts: facts,
     openQuestions: buildOpenQuestions(perQuestion, allItems),
     confidence: confidenceScore(allItems, facts, perQuestion),

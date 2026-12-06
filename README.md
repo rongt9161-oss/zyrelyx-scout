@@ -78,7 +78,7 @@ is the default.
 
 | Source | Use | Endpoint |
 |---|---|---|
-| Wikipedia | Encyclopedic background | `en.wikipedia.org/w/api.php` (full-text search, `origin=*`) |
+| Wikipedia | Encyclopedic background | `en.wikipedia.org/w/api.php` (search + article-lead extracts, `origin=*`) |
 | OpenAlex | Papers & preprints | `api.openalex.org/works` |
 | Hacker News | Practitioner discussion | `hn.algolia.com/api/v1/search` (Algolia HN API) |
 

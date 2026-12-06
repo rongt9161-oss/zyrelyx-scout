@@ -201,7 +201,10 @@ function setRunning(running) {
   els.cancelBtn.disabled = !running;
   els.topic.disabled = running;
   els.progress.hidden = !running;
-  els.status.textContent = running ? "Running…" : "Idle";
+  // Only set the text when starting. When stopping, the run / cancel /
+  // failure handlers own the status line — overwriting it here would
+  // erase the "Done — …" outcome summary the moment the run finishes.
+  if (running) els.status.textContent = "Running…";
 }
 
 async function run() {
