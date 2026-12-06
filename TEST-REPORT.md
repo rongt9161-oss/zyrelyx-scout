@@ -103,3 +103,39 @@ Sample facts:
 
 ~1,700 lines total (app code ~1,420 incl. `index.html`/`styles.css`; README +
 TEST-REPORT ~280). All source files are fresh code written Dec 5, 2026.
+
+## Addendum — 2026-12-06: live-browser verification + fixes
+
+**Live verification (headless Chromium / Playwright, deployed GitHub Pages site):**
+full user flow exercised — page load, real run on "small modular nuclear
+reactors", live trace streaming, brief render, Markdown export download.
+Two live runs completed: **93/100** (30 evidence items, 8 facts kept /
+1 dropped by Critic, 2.7 s) and, in a later degraded window, **80/100**
+(17 items, 8 kept / 0 dropped). A second-topic run ("AI agents in customer
+support") scored **93/100** during the walkthrough-video recording.
+
+**Environment note:** from the build VM's shared egress IP, OpenAlex
+returned HTTP 429 throughout Dec-6 testing. The pipeline logged each
+failure in the trace and completed on the remaining sources — the
+designed failure-isolation behaviour, and a test-network artefact rather
+than an app defect.
+
+**Fixes applied Dec 6 (commit `8d52e88`, deployed and re-verified live):**
+
+1. **Status line bug** — `setRunning(false)` overwrote the "Done — …"
+   outcome summary with "Idle" the instant a run finished. Fixed in
+   `main.js` (the stop path no longer touches the status text).
+2. **Wikipedia extracts** — the Wikipedia tool now fetches article-lead
+   extracts (`prop=extracts`) instead of search snippets. Snippets
+   yielded almost no complete sentences, so in a Wikipedia-only pool
+   tangential hits ("Fusion power", "Energy transition") dominated
+   fact selection. Briefs are now on-topic even with another source down.
+3. **Topic relevance in the Synthesizer** — when at least 3 candidate
+   sentences come from items whose title mentions the topic, the fact
+   pool is restricted to those items; title relevance also adds a
+   scoring bonus, and the TL;DR prefers topic-titled items. Snippet
+   HTML entities are now decoded, and an inline SVG favicon was added.
+
+**Walkthrough video:** recorded from the live site with a scripted
+headless-browser flow (two real runs, no mocks) — `scout-walkthrough.mp4`,
+2 min 08 s, 1280×720, burned-in English captions, silent audio track.
